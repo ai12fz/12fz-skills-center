@@ -111,4 +111,5 @@ EXPLAIN SELECT * FROM sys_user WHERE org_id = 'xxx';
 - 12FZ 使用 **PostgreSQL**（已从 Oracle 完全迁移，2026-06-08 完成）
 - 所有业务表必须带 `org_id` 字段（商户租户隔离）
 - 字段命名统一小写+下划线（PG 标准）
+- **MyBatis-Plus 表名用大写+下划线**：`@TableName("SYS_USER")` `@TableName("PRODUCT_CRAFTWORK")`
 - MyBatis-Plus 3.5.9 的 `.count()` 返回 `long`

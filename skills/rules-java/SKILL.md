@@ -46,20 +46,30 @@ src/main/java/com/system/project/
 - Controller 方法名：`list` `get` `create` `update` `delete`
 - Service 方法名：`list` `find` `save` `update` `remove`
 
-### 依赖注入
+### 依赖注入（12FZ 中台项目惯例）
 
-- 优先构造器注入，不要字段注入
+**本项目使用 `@Resource` 字段注入（非 Spring 官方推荐的构造器注入）：**
 ```java
-// ✅ 正确
-private final UserService userService;
-public UserController(UserService userService) {
-    this.userService = userService;
-}
-
-// ❌ 不要
-@Autowired
+// 12FZ 中台项目实际写法
+@Resource
 private UserService userService;
+
+// Controller 写法
+@RestController
+@RequestMapping("/api/user")
+public class UserController {
+    @Resource
+    private UserService userService;
+    
+    // 统一返回 DataResult 而非 ResponseEntity
+    @GetMapping
+    public DataResult list(UserPageReq req) {
+        return DataResult.success(userService.list(req));
+    }
+}
 ```
+
+（构造器注入是通用最佳实践，但 12FZ 现有代码统一用 `@Resource`，新项目可根据团队讨论决定。）
 
 ### Lombok 使用
 

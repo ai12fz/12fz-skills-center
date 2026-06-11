@@ -26,19 +26,16 @@ related_skills: [springboot-security, rules-java, java-build-resolver]
 @RequestMapping("/api/user")
 @Validated
 public class UserController {
-    private final UserService userService;
-    
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
+    @Resource
+    private UserService userService;
     
     @GetMapping
-    public ResponseEntity<DataResult> list(UserPageReq req) {
+    public DataResult list(UserPageReq req) {
         return DataResult.success(userService.list(req));
     }
     
     @PostMapping
-    public ResponseEntity<DataResult> create(@Valid @RequestBody CreateUserReq req) {
+    public DataResult create(@Valid @RequestBody CreateUserReq req) {
         return DataResult.success(userService.create(req));
     }
 }
@@ -49,11 +46,8 @@ public class UserController {
 ```java
 @Service
 public class UserServiceImpl implements UserService {
-    private final UserMapper userMapper;
-    
-    public UserServiceImpl(UserMapper userMapper) {
-        this.userMapper = userMapper;
-    }
+    @Resource
+    private UserMapper userMapper;
     
     @Transactional
     public String create(CreateUserReq req) {
@@ -76,18 +70,19 @@ public class UserServiceImpl implements UserService {
 ## 异常处理
 
 ```java
+// 异常处理 — 匹配 12FZ 中台实际代码
 @ControllerAdvice
 public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
     
     @ExceptionHandler(BusinessException.class)
-    public ResponseEntity<DataResult> handleBusiness(BusinessException ex) {
+    public DataResult handleBusiness(BusinessException ex) {
         log.warn("business exception code={} msg={}", ex.getMessageCode(), ex.getDetailMessage());
         return DataResult.error(ex.getMessageCode(), ex.getDetailMessage());
     }
     
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<DataResult> handleValidation(MethodArgumentNotValidException ex) {
+    public DataResult handleValidation(MethodArgumentNotValidException ex) {
         String msg = ex.getBindingResult().getFieldErrors().stream()
             .map(e -> e.getField() + ": " + e.getDefaultMessage())
             .collect(Collectors.joining("; "));
@@ -95,7 +90,7 @@ public class GlobalExceptionHandler {
     }
     
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<DataResult> handleGeneric(Exception ex) {
+    public DataResult handleGeneric(Exception ex) {
         log.error("unexpected error", ex);
         return DataResult.error(500, "服务器内部错误");
     }
